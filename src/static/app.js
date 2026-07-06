@@ -3,6 +3,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const activitySelect = document.getElementById("activity");
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
+  const loginForm = document.getElementById("login-form");
+  const authMessageDiv = document.getElementById("auth-message");
+  const signupContainer = document.getElementById("signup-container");
+
+  let isLoggedIn = false;
 
   // Function to fetch activities from API
   async function fetchActivities() {
@@ -109,6 +114,45 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Error unregistering:", error);
     }
   }
+
+  // Handle login functionality
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    try {
+      const response = await fetch(
+        `/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,
+        {
+          method: "POST",
+        }
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        authMessageDiv.textContent = result.message;
+        authMessageDiv.className = "success";
+        signupContainer.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+      } else {
+        authMessageDiv.textContent = result.detail || "Login failed";
+        authMessageDiv.className = "error";
+      }
+    } catch (error) {
+      authMessageDiv.textContent = "Failed to login. Please try again.";
+      authMessageDiv.className = "error";
+      console.error("Error logging in:", error);
+    }
+
+    authMessageDiv.classList.remove("hidden");
+
+    setTimeout(() => {
+      authMessageDiv.classList.add("hidden");
+    }, 5000);
+  });
 
   // Handle form submission
   signupForm.addEventListener("submit", async (event) => {
